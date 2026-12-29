@@ -1,0 +1,96 @@
+HTML
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수업 후 간단 설문</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; }
+    .box { max-width: 640px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+    h1 { margin-top: 0; font-size: 24px; }
+    .q { margin: 20px 0; }
+    .q p { font-weight: 600; margin-bottom: 10px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    button.opt { padding: 12px 18px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; }
+    button.opt.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    .submit { padding: 14px 22px; font-size: 16px; border: 0; border-radius: 10px; background: #0f172a; color: #fff; cursor: pointer; }
+    .reset { padding: 14px 18px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; }
+    .result { margin-top: 20px; padding: 16px; border-radius: 12px; background: #eff6ff; display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>오늘 수업은 어떠셨나요?</h1>
+    <p>터치로 3문항만 선택해 주세요.</p>
+
+    <div class="q" data-q="난이도">
+      <p>1. 활동 난이도는 적절했나요?</p>
+      <div class="btns">
+        <button class="opt" type="button">쉬웠어요</button>
+        <button class="opt" type="button">딱 좋았어요</button>
+        <button class="opt" type="button">어려웠어요</button>
+      </div>
+    </div>
+
+    <div class="q" data-q="흥미">
+      <p>2. 오늘 주제가 재미있었나요?</p>
+      <div class="btns">
+        <button class="opt" type="button">아주 재미있음</button>
+        <button class="opt" type="button">보통</button>
+        <button class="opt" type="button">아쉬움</button>
+      </div>
+    </div>
+
+    <div class="q" data-q="재참여">
+      <p>3. 다음에도 참여하고 싶나요?</p>
+      <div class="btns">
+        <button class="opt" type="button">네</button>
+        <button class="opt" type="button">고민 중</button>
+        <button class="opt" type="button">아니요</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="submit" type="button" onclick="showResult()">결과 보기</button>
+      <button class="reset" type="button" onclick="resetForm()">초기화</button>
+    </div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const answers = {};
+    document.querySelectorAll('.q').forEach(section => {
+      const key = section.dataset.q;
+      section.querySelectorAll('.opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          section.querySelectorAll('.opt').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          answers[key] = btn.textContent;
+        });
+      });
+    });
+
+    function showResult() {
+      const el = document.getElementById('result');
+      const entries = Object.entries(answers);
+      el.style.display = 'block';
+      if (!entries.length) {
+        el.innerHTML = '선택된 항목이 없습니다.';
+        return;
+      }
+      el.innerHTML = '<strong>응답 요약</strong><br>' + entries.map(([k, v]) => `${k}: ${v}`).join(' · ');
+    }
+
+    function resetForm() {
+      Object.keys(answers).forEach(k => delete answers[k]);
+      document.querySelectorAll('.opt').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById('result');
+      el.style.display = 'none';
+      el.innerHTML = '';
+    }
+  </script>
+</body>
+</html>
